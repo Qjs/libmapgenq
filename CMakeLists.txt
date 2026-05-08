@@ -37,5 +37,19 @@ if(MAPGENQ_BUILD_TESTS)
 endif()
 
 # ---------------------------------------------------------------------------
-# Optional SDL3 adapter — added in a later task.
+# Optional SDL3 adapter target.
+# Built only if SDL3 is available (find_package or already-imported target).
 # ---------------------------------------------------------------------------
+find_package(SDL3 QUIET)
+if(SDL3_FOUND OR TARGET SDL3::SDL3 OR TARGET SDL3::SDL3-static)
+    add_library(mapgenq_sdl3 STATIC src/mg_sdl3.c)
+    target_link_libraries(mapgenq_sdl3 PUBLIC mapgenq)
+    if(TARGET SDL3::SDL3-static)
+        target_link_libraries(mapgenq_sdl3 PUBLIC SDL3::SDL3-static)
+    else()
+        target_link_libraries(mapgenq_sdl3 PUBLIC SDL3::SDL3)
+    endif()
+    message(STATUS "mapgenq: building SDL3 adapter target")
+else()
+    message(STATUS "mapgenq: SDL3 not found, skipping mapgenq_sdl3 target")
+endif()
