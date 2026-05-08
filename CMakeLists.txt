@@ -5,4 +5,37 @@ set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Library and tests added in later tasks.
+# ---------------------------------------------------------------------------
+# Core library: pure C, links only libm.
+# ---------------------------------------------------------------------------
+add_library(mapgenq STATIC
+    src/mg_map.c
+    src/mg_points.c
+    src/mg_mesh.c
+    src/mg_island.c
+    src/mg_elevation.c
+    src/mg_rivers.c
+    src/mg_raster.c
+    src/mg_stb_impl.c
+    third_party/delaunator-c/delaunator.c
+)
+
+target_include_directories(mapgenq
+    PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include/mapgenq
+            ${CMAKE_CURRENT_SOURCE_DIR}/third_party/delaunator-c
+            ${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb
+)
+
+target_link_libraries(mapgenq PUBLIC m)
+
+option(MAPGENQ_BUILD_TESTS "Build smoke tests" OFF)
+
+if(MAPGENQ_BUILD_TESTS)
+    add_executable(mg_smoke_test tests/mg_smoke_test.c)
+    target_link_libraries(mg_smoke_test PRIVATE mapgenq)
+endif()
+
+# ---------------------------------------------------------------------------
+# Optional SDL3 adapter — added in a later task.
+# ---------------------------------------------------------------------------
