@@ -54,3 +54,18 @@ if(SDL3_FOUND OR TARGET SDL3::SDL3 OR TARGET SDL3::SDL3-static)
 else()
     message(STATUS "mapgenq: SDL3 not found, skipping mapgenq_sdl3 target")
 endif()
+
+# ---------------------------------------------------------------------------
+# Optional examples: 2D + 3D OpenGL demos. Require SDL3.
+# ---------------------------------------------------------------------------
+option(MAPGENQ_BUILD_EXAMPLES "Build example demos (requires SDL3 and OpenGL)" OFF)
+
+if(MAPGENQ_BUILD_EXAMPLES)
+    if(NOT (SDL3_FOUND OR TARGET SDL3::SDL3 OR TARGET SDL3::SDL3-static))
+        message(FATAL_ERROR "MAPGENQ_BUILD_EXAMPLES=ON but SDL3 not found")
+    endif()
+    enable_language(CXX)
+    set(CMAKE_CXX_STANDARD 17)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
+    add_subdirectory(examples)
+endif()
