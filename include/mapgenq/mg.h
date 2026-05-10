@@ -8,6 +8,7 @@
 #include "mg_elevation.h"
 #include "mg_rivers.h"
 #include "mg_raster.h"
+#include "mg_heightmap.h"
 #include "mg_map.h"
 
 #endif

@@ -16,6 +16,7 @@ add_library(mapgenq STATIC
     src/mg_elevation.c
     src/mg_rivers.c
     src/mg_raster.c
+    src/mg_heightmap.c
     src/mg_stb_impl.c
     third_party/delaunator-c/delaunator.c
 )

@@ -1,5 +1,6 @@
 #include <mapgenq/mg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <assert.h>
 
 int main(void) {
@@ -31,6 +32,27 @@ int main(void) {
     u32 first_pixel = map.pixels[0];
     u32 mid_pixel   = map.pixels[(256 * 256) / 2];
     u32 ncenters_1  = map.graph.num_centers;
+
+    // mg_sample_heightmap: regular grid sampler driven by Voronoi centers.
+    {
+        const u32 H_W = 64, H_H = 64;
+        f32 *heights = (f32 *)malloc(H_W * H_H * sizeof(f32));
+        assert(heights);
+        bool ok = mg_sample_heightmap(&map.graph, H_W, H_H, heights);
+        assert(ok);
+        u32 nonzero = 0;
+        for (u32 i = 0; i < H_W * H_H; i++) {
+            assert(heights[i] >= 0.0f && heights[i] <= 1.0f);
+            if (heights[i] > 0.05f) nonzero++;
+        }
+        assert(nonzero > 0);
+        // Null/zero-arg guards.
+        assert(!mg_sample_heightmap(NULL, H_W, H_H, heights));
+        assert(!mg_sample_heightmap(&map.graph, 0, H_H, heights));
+        assert(!mg_sample_heightmap(&map.graph, H_W, H_H, NULL));
+        free(heights);
+    }
+
     mg_map_free(&map);
 
     // Determinism: same seed → identical raster + same graph counts
