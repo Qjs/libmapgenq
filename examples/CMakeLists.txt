@@ -75,3 +75,30 @@ add_custom_command(
     VERBATIM
 )
 add_custom_target(demo_3d_shaders DEPENDS ${SHADERS_H})
+
+# 3D demo: SDL3 + OpenGL 3.3 core + cimgui (OpenGL3 backend).
+find_package(OpenGL REQUIRED)
+
+add_executable(mapgenq_demo_3d
+    demo_3d/main.c
+    demo_3d/camera.c
+    demo_3d/terrain.c
+    common/mg_panel.c
+    common/imgui_bridge.cpp
+)
+add_dependencies(mapgenq_demo_3d demo_3d_shaders)
+target_include_directories(mapgenq_demo_3d PRIVATE
+    common
+    demo_3d
+    ${SHADER_GEN_DIR}
+)
+target_link_libraries(mapgenq_demo_3d PRIVATE
+    mapgenq
+    cimgui_demo
+    OpenGL::GL
+)
+if(TARGET SDL3::SDL3-static)
+    target_link_libraries(mapgenq_demo_3d PRIVATE SDL3::SDL3-static)
+else()
+    target_link_libraries(mapgenq_demo_3d PRIVATE SDL3::SDL3)
+endif()
