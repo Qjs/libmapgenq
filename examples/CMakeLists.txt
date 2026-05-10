@@ -32,3 +32,21 @@ if(TARGET SDL3::SDL3-static)
 else()
     target_link_libraries(cimgui_demo PUBLIC SDL3::SDL3)
 endif()
+
+# 2D demo: SDL_Renderer + cimgui (SDLRenderer3 backend).
+add_executable(mapgenq_demo_2d
+    demo_2d/main.c
+    common/mg_panel.c
+    common/imgui_bridge.cpp
+)
+target_include_directories(mapgenq_demo_2d PRIVATE common)
+target_link_libraries(mapgenq_demo_2d PRIVATE
+    mapgenq
+    mapgenq_sdl3
+    cimgui_demo
+)
+if(TARGET SDL3::SDL3-static)
+    target_link_libraries(mapgenq_demo_2d PRIVATE SDL3::SDL3-static)
+else()
+    target_link_libraries(mapgenq_demo_2d PRIVATE SDL3::SDL3)
+endif()

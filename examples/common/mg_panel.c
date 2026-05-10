@@ -52,7 +52,7 @@ bool mg_panel_draw_map_controls(Map *map, MgPanelState *state) {
     igCheckbox("Wireframe (3D only)", &state->show_wireframe);
 
     igSpacing();
-    if (igButton("Redraw the Map", (ImVec2){0, 0}))
+    if (igButton("Redraw the Map", (ImVec2_c){0, 0}))
         regenerate_now = true;
 
     return regenerate_now || (changed && state->auto_regenerate);
