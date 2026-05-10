@@ -50,3 +50,28 @@ if(TARGET SDL3::SDL3-static)
 else()
     target_link_libraries(mapgenq_demo_2d PRIVATE SDL3::SDL3)
 endif()
+
+# Shader embedding for the 3D demo.
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_shader.cmake)
+
+set(SHADER_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/demo_3d_gen)
+file(MAKE_DIRECTORY ${SHADER_GEN_DIR})
+
+set(VERT_SRC ${CMAKE_CURRENT_SOURCE_DIR}/demo_3d/shaders/terrain.vert)
+set(FRAG_SRC ${CMAKE_CURRENT_SOURCE_DIR}/demo_3d/shaders/terrain.frag)
+set(SHADERS_H ${SHADER_GEN_DIR}/shaders.h)
+
+add_custom_command(
+    OUTPUT ${SHADERS_H}
+    COMMAND ${CMAKE_COMMAND}
+        -DEMBED_VERT_SRC=${VERT_SRC}
+        -DEMBED_FRAG_SRC=${FRAG_SRC}
+        -DEMBED_OUT=${SHADERS_H}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_shaders_run.cmake
+    DEPENDS ${VERT_SRC} ${FRAG_SRC}
+            ${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_shader.cmake
+            ${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_shaders_run.cmake
+    COMMENT "Embedding terrain shaders into shaders.h"
+    VERBATIM
+)
+add_custom_target(demo_3d_shaders DEPENDS ${SHADERS_H})
