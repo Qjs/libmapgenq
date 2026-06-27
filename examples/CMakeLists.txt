@@ -14,8 +14,14 @@ add_library(cimgui_demo STATIC
     ${IMGUI_DIR}/imgui_demo.cpp
     ${IMGUI_DIR}/backends/imgui_impl_sdl3.cpp
     ${IMGUI_DIR}/backends/imgui_impl_sdlrenderer3.cpp
-    ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
 )
+
+# OpenGL3 ImGui backend is only used by the 3D demo, which is native-only.
+if(NOT EMSCRIPTEN)
+    target_sources(cimgui_demo PRIVATE
+        ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
+    )
+endif()
 
 target_include_directories(cimgui_demo PUBLIC
     ${CIMGUI_DIR}
@@ -50,6 +56,8 @@ if(TARGET SDL3::SDL3-static)
 else()
     target_link_libraries(mapgenq_demo_2d PRIVATE SDL3::SDL3)
 endif()
+
+if(NOT EMSCRIPTEN)
 
 # Shader embedding for the 3D demo.
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_shader.cmake)
@@ -102,3 +110,5 @@ if(TARGET SDL3::SDL3-static)
 else()
     target_link_libraries(mapgenq_demo_3d PRIVATE SDL3::SDL3)
 endif()
+
+endif() # NOT EMSCRIPTEN (3D demo)

@@ -1,7 +1,9 @@
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_sdlrenderer3.h"
+#ifndef __EMSCRIPTEN__
 #include "imgui_impl_opengl3.h"
+#endif
 #include "imgui_bridge.h"
 
 extern "C" {
@@ -28,6 +30,7 @@ void ImGui_Bridge_RenderForSDLRenderer(SDL_Renderer *r) {
     ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), r);
 }
 
+#ifndef __EMSCRIPTEN__
 bool ImGui_Bridge_InitForOpenGL(SDL_Window *w, SDL_GLContext ctx, const char *glsl_version) {
     if (!ImGui_ImplSDL3_InitForOpenGL(w, ctx)) return false;
     if (!ImGui_ImplOpenGL3_Init(glsl_version)) return false;
@@ -49,6 +52,7 @@ void ImGui_Bridge_RenderForOpenGL(void) {
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
+#endif // __EMSCRIPTEN__
 
 bool ImGui_Bridge_ProcessEvent(const SDL_Event *e) {
     return ImGui_ImplSDL3_ProcessEvent(e);
