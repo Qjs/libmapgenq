@@ -48,12 +48,15 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL/CMakeLists.txt)
     set(SDL_TEST   OFF CACHE BOOL "" FORCE)
     add_subdirectory(third_party/SDL EXCLUDE_FROM_ALL)
 elseif(MAPGENQ_BUILD_EXAMPLES)
+    # MAPGENQ_BUILD_EXAMPLES is defined via -D / the cache before configure, or
+    # is empty/false here (option() is set below). Empty/false skips this branch,
+    # which is fine: the examples block further down re-checks for SDL3.
     message(FATAL_ERROR
         "third_party/SDL is missing but MAPGENQ_BUILD_EXAMPLES=ON. "
         "Run: git submodule update --init --recursive")
 endif()
 
-if(SDL3_FOUND OR TARGET SDL3::SDL3 OR TARGET SDL3::SDL3-static)
+if(TARGET SDL3::SDL3 OR TARGET SDL3::SDL3-static)
     add_library(mapgenq_sdl3 STATIC src/mg_sdl3.c)
     target_link_libraries(mapgenq_sdl3 PUBLIC mapgenq)
     if(TARGET SDL3::SDL3-static)
@@ -72,7 +75,7 @@ endif()
 option(MAPGENQ_BUILD_EXAMPLES "Build example demos (requires SDL3 and OpenGL)" OFF)
 
 if(MAPGENQ_BUILD_EXAMPLES)
-    if(NOT (SDL3_FOUND OR TARGET SDL3::SDL3 OR TARGET SDL3::SDL3-static))
+    if(NOT (TARGET SDL3::SDL3 OR TARGET SDL3::SDL3-static))
         message(FATAL_ERROR "MAPGENQ_BUILD_EXAMPLES=ON but SDL3 not found")
     endif()
     enable_language(CXX)
