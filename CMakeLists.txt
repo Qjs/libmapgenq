@@ -38,10 +38,21 @@ if(MAPGENQ_BUILD_TESTS)
 endif()
 
 # ---------------------------------------------------------------------------
-# Optional SDL3 adapter target.
-# Built only if SDL3 is available (find_package or already-imported target).
+# SDL3: built from the vendored submodule (third_party/SDL). This is the
+# primary SDL3 source for both native and web builds. The adapter target and
+# examples below key off the SDL3::SDL3-static target this creates.
 # ---------------------------------------------------------------------------
-find_package(SDL3 QUIET)
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL/CMakeLists.txt)
+    set(SDL_STATIC ON  CACHE BOOL "" FORCE)
+    set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+    set(SDL_TEST   OFF CACHE BOOL "" FORCE)
+    add_subdirectory(third_party/SDL EXCLUDE_FROM_ALL)
+elseif(MAPGENQ_BUILD_EXAMPLES)
+    message(FATAL_ERROR
+        "third_party/SDL is missing but MAPGENQ_BUILD_EXAMPLES=ON. "
+        "Run: git submodule update --init --recursive")
+endif()
+
 if(SDL3_FOUND OR TARGET SDL3::SDL3 OR TARGET SDL3::SDL3-static)
     add_library(mapgenq_sdl3 STATIC src/mg_sdl3.c)
     target_link_libraries(mapgenq_sdl3 PUBLIC mapgenq)
