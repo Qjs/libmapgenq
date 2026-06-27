@@ -11,6 +11,19 @@
 #include <stdio.h>
 #include <time.h>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
+typedef struct {
+    SDL_Window   *win;
+    SDL_Renderer *ren;
+    Map           map;
+    SDL_Texture  *tex;
+    MgPanelState  panel;
+    bool          running;
+} DemoCtx;
+
 static void compute_letterbox(int win_w, int win_h, int tex_w, int tex_h, SDL_FRect *out) {
     float wr = (float)win_w / (float)tex_w;
     float hr = (float)win_h / (float)tex_h;
@@ -19,6 +32,40 @@ static void compute_letterbox(int win_w, int win_h, int tex_w, int tex_h, SDL_FR
     out->h = tex_h * s;
     out->x = (win_w - out->w) * 0.5f;
     out->y = (win_h - out->h) * 0.5f;
+}
+
+static void frame(void *arg) {
+    DemoCtx *ctx = (DemoCtx *)arg;
+
+    SDL_Event ev;
+    while (SDL_PollEvent(&ev)) {
+        ImGui_Bridge_ProcessEvent(&ev);
+        if (ev.type == SDL_EVENT_QUIT) ctx->running = false;
+        if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_ESCAPE) ctx->running = false;
+    }
+
+    ImGui_Bridge_NewFrameForSDLRenderer();
+
+    igBegin("Map Controls", NULL, 0);
+    bool regen = mg_panel_draw_map_controls(&ctx->map, &ctx->panel);
+    igEnd();
+
+    if (regen) {
+        mg_map_generate(&ctx->map);
+        mg_upload_texture(&ctx->map, ctx->ren, &ctx->tex);
+    }
+
+    SDL_SetRenderDrawColor(ctx->ren, 24, 24, 28, 255);
+    SDL_RenderClear(ctx->ren);
+
+    int ww, wh;
+    SDL_GetWindowSize(ctx->win, &ww, &wh);
+    SDL_FRect dst;
+    compute_letterbox(ww, wh, (int)ctx->map.params.raster_w, (int)ctx->map.params.raster_h, &dst);
+    SDL_RenderTexture(ctx->ren, ctx->tex, NULL, &dst);
+
+    ImGui_Bridge_RenderForSDLRenderer(ctx->ren);
+    SDL_RenderPresent(ctx->ren);
 }
 
 int main(int argc, char *argv[]) {
@@ -44,50 +91,26 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    Map map;
-    mg_map_init(&map);
-    map.params.seed = (u32)(time(NULL) % 1001);
-    mg_map_generate(&map);
+    DemoCtx ctx = {
+        .win = win,
+        .ren = ren,
+        .tex = NULL,
+        .panel = (MgPanelState){ .show_wireframe = false, .auto_regenerate = false },
+        .running = true,
+    };
+    mg_map_init(&ctx.map);
+    ctx.map.params.seed = (u32)(time(NULL) % 1001);
+    mg_map_generate(&ctx.map);
+    mg_upload_texture(&ctx.map, ren, &ctx.tex);
 
-    SDL_Texture *tex = NULL;
-    mg_upload_texture(&map, ren, &tex);
+#ifdef __EMSCRIPTEN__
+    emscripten_set_main_loop_arg(frame, &ctx, 0, true);
+#else
+    while (ctx.running) frame(&ctx);
+#endif
 
-    MgPanelState panel = { .show_wireframe = false, .auto_regenerate = false };
-    bool running = true;
-    while (running) {
-        SDL_Event ev;
-        while (SDL_PollEvent(&ev)) {
-            ImGui_Bridge_ProcessEvent(&ev);
-            if (ev.type == SDL_EVENT_QUIT) running = false;
-            if (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_ESCAPE) running = false;
-        }
-
-        ImGui_Bridge_NewFrameForSDLRenderer();
-
-        igBegin("Map Controls", NULL, 0);
-        bool regen = mg_panel_draw_map_controls(&map, &panel);
-        igEnd();
-
-        if (regen) {
-            mg_map_generate(&map);
-            mg_upload_texture(&map, ren, &tex);
-        }
-
-        SDL_SetRenderDrawColor(ren, 24, 24, 28, 255);
-        SDL_RenderClear(ren);
-
-        int ww, wh;
-        SDL_GetWindowSize(win, &ww, &wh);
-        SDL_FRect dst;
-        compute_letterbox(ww, wh, (int)map.params.raster_w, (int)map.params.raster_h, &dst);
-        SDL_RenderTexture(ren, tex, NULL, &dst);
-
-        ImGui_Bridge_RenderForSDLRenderer(ren);
-        SDL_RenderPresent(ren);
-    }
-
-    if (tex) SDL_DestroyTexture(tex);
-    mg_map_free(&map);
+    if (ctx.tex) SDL_DestroyTexture(ctx.tex);
+    mg_map_free(&ctx.map);
     ImGui_Bridge_ShutdownForSDLRenderer();
     igDestroyContext(NULL);
     SDL_DestroyRenderer(ren);
