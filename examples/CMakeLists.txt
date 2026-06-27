@@ -57,6 +57,14 @@ else()
     target_link_libraries(mapgenq_demo_2d PRIVATE SDL3::SDL3)
 endif()
 
+if(EMSCRIPTEN)
+    set_target_properties(mapgenq_demo_2d PROPERTIES SUFFIX ".html")
+    target_link_options(mapgenq_demo_2d PRIVATE
+        "-sALLOW_MEMORY_GROWTH=1"
+        "-sSTACK_SIZE=4MB"
+    )
+endif()
+
 if(NOT EMSCRIPTEN)
 
 # Shader embedding for the 3D demo.
