@@ -13,6 +13,12 @@ from the [ProceduralAdventure](https://github.com/...) game.
 
 ## Build
 
+SDL3 is vendored as a git submodule. After cloning, run:
+
+```sh
+git submodule update --init --recursive
+```
+
 ```sh
 cmake -B build
 cmake --build build -j
@@ -25,6 +31,19 @@ cmake -B build -DMAPGENQ_BUILD_TESTS=ON
 cmake --build build -j
 ./build/mg_smoke_test
 ```
+
+### Web build (Emscripten)
+
+Builds the 2D demo to WebAssembly. Requires the emsdk to be installed and
+activated (`emcmake` on PATH).
+
+```sh
+emcmake cmake -B build-web -DMAPGENQ_BUILD_EXAMPLES=ON
+cmake --build build-web -j
+emrun build-web/examples/mapgenq_demo_2d.html   # or: python -m http.server
+```
+
+Only the 2D demo is built for the web; the 3D OpenGL demo is native-only.
 
 ## Usage
 
