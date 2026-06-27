@@ -7,9 +7,10 @@ from the [ProceduralAdventure](https://github.com/...) game.
 ## Targets
 
 - `mapgenq` — pure C static library. Links only `libm`. No SDL, no UI.
-- `mapgenq_sdl3` — optional adapter built when SDL3 is present. Provides
-  `mg_upload_texture(...)` for streaming the pixel buffer into an
-  `SDL_Texture`.
+- `mapgenq_sdl3` — optional adapter built with `-DMAPGENQ_BUILD_SDL3=ON` (or
+  whenever the examples are built). Compiles the vendored SDL3 and provides
+  `mg_upload_texture(...)` for streaming the pixel buffer into an `SDL_Texture`.
+  A bare core build needs no SDL and does not compile it.
 
 ## Build
 

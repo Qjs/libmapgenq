@@ -38,25 +38,24 @@ if(MAPGENQ_BUILD_TESTS)
 endif()
 
 # ---------------------------------------------------------------------------
-# SDL3: built from the vendored submodule (third_party/SDL). This is the
-# primary SDL3 source for both native and web builds. The adapter target and
-# examples below key off the SDL3::SDL3-static target this creates.
+# SDL3-dependent targets. The core mapgenq library above needs no SDL; SDL3 is
+# only built (from the vendored third_party/SDL submodule) when the adapter or
+# the examples are requested, so a bare core build stays fast.
 # ---------------------------------------------------------------------------
-if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL/CMakeLists.txt)
+option(MAPGENQ_BUILD_SDL3 "Build the SDL3 adapter target (compiles vendored SDL3)" OFF)
+option(MAPGENQ_BUILD_EXAMPLES "Build example demos (requires SDL3 and OpenGL)" OFF)
+
+if(MAPGENQ_BUILD_SDL3 OR MAPGENQ_BUILD_EXAMPLES)
+    if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL/CMakeLists.txt)
+        message(FATAL_ERROR
+            "third_party/SDL is missing but an SDL3-dependent target was requested. "
+            "Run: git submodule update --init --recursive")
+    endif()
     set(SDL_STATIC ON  CACHE BOOL "" FORCE)
     set(SDL_SHARED OFF CACHE BOOL "" FORCE)
     set(SDL_TEST   OFF CACHE BOOL "" FORCE)
     add_subdirectory(third_party/SDL EXCLUDE_FROM_ALL)
-elseif(MAPGENQ_BUILD_EXAMPLES)
-    # MAPGENQ_BUILD_EXAMPLES is defined via -D / the cache before configure, or
-    # is empty/false here (option() is set below). Empty/false skips this branch,
-    # which is fine: the examples block further down re-checks for SDL3.
-    message(FATAL_ERROR
-        "third_party/SDL is missing but MAPGENQ_BUILD_EXAMPLES=ON. "
-        "Run: git submodule update --init --recursive")
-endif()
 
-if(TARGET SDL3::SDL3 OR TARGET SDL3::SDL3-static)
     add_library(mapgenq_sdl3 STATIC src/mg_sdl3.c)
     target_link_libraries(mapgenq_sdl3 PUBLIC mapgenq)
     if(TARGET SDL3::SDL3-static)
@@ -65,14 +64,11 @@ if(TARGET SDL3::SDL3 OR TARGET SDL3::SDL3-static)
         target_link_libraries(mapgenq_sdl3 PUBLIC SDL3::SDL3)
     endif()
     message(STATUS "mapgenq: building SDL3 adapter target")
-else()
-    message(STATUS "mapgenq: SDL3 not found, skipping mapgenq_sdl3 target")
 endif()
 
 # ---------------------------------------------------------------------------
-# Optional examples: 2D + 3D OpenGL demos. Require SDL3.
+# Optional examples: 2D + 3D OpenGL demos. Require SDL3 (built above).
 # ---------------------------------------------------------------------------
-option(MAPGENQ_BUILD_EXAMPLES "Build example demos (requires SDL3 and OpenGL)" OFF)
 
 if(MAPGENQ_BUILD_EXAMPLES)
     if(NOT (TARGET SDL3::SDL3 OR TARGET SDL3::SDL3-static))
