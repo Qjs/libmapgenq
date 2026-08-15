@@ -13,6 +13,7 @@
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
+#include <emscripten/html5.h>
 #endif
 
 typedef struct {
@@ -23,6 +24,21 @@ typedef struct {
     MgPanelState  panel;
     bool          running;
 } DemoCtx;
+
+#ifdef __EMSCRIPTEN__
+// Keep the SDL window (and its WebGL canvas) sized to the browser viewport so
+// the demo renders full-window and crisp instead of in a fixed letterboxed box.
+static EM_BOOL on_browser_resize(int type, const EmscriptenUiEvent *ev, void *arg) {
+    (void)type; (void)ev;
+    DemoCtx *ctx = (DemoCtx *)arg;
+    int w = (int)EM_ASM_INT({ return window.innerWidth; });
+    int h = (int)EM_ASM_INT({ return window.innerHeight; });
+    // SDL3's Emscripten backend resizes the canvas drawable itself; only drive
+    // the SDL window size here so the two stay in sync.
+    SDL_SetWindowSize(ctx->win, w, h);
+    return EM_TRUE;
+}
+#endif
 
 static void compute_letterbox(int win_w, int win_h, int tex_w, int tex_h, SDL_FRect *out) {
     float wr = (float)win_w / (float)tex_w;
@@ -104,6 +120,7 @@ int main(int argc, char *argv[]) {
     mg_upload_texture(&ctx.map, ren, &ctx.tex);
 
 #ifdef __EMSCRIPTEN__
+    // TEMP diagnostic: resize disabled
     emscripten_set_main_loop_arg(frame, &ctx, 0, true);
 #else
     while (ctx.running) frame(&ctx);

@@ -58,10 +58,15 @@ else()
 endif()
 
 if(EMSCRIPTEN)
-    set_target_properties(mapgenq_demo_2d PROPERTIES SUFFIX ".html")
+    set(DEMO2D_SHELL ${CMAKE_CURRENT_SOURCE_DIR}/demo_2d/shell.html)
+    set_target_properties(mapgenq_demo_2d PROPERTIES
+        SUFFIX ".html"
+        LINK_DEPENDS ${DEMO2D_SHELL}
+    )
     target_link_options(mapgenq_demo_2d PRIVATE
         "-sALLOW_MEMORY_GROWTH=1"
         "-sSTACK_SIZE=4MB"
+        "--shell-file=${DEMO2D_SHELL}"
     )
 endif()
 
