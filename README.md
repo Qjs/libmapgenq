@@ -83,3 +83,7 @@ target_link_libraries(my_app PRIVATE mapgenq mapgenq_sdl3)
 - `src/` — implementation
 - `third_party/` — vendored deps (`delaunator-c`, `stb_perlin.h`)
 - `tests/` — standalone smoke test
+
+## License
+
+MIT. See [LICENSE](LICENSE).
